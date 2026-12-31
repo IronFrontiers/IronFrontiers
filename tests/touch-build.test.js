@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {demo,fresh,key,place,step} from '../web/engine.js';
+import {plan,commitRoute,extendRoute,readSave} from '../web/build.js';
+test('drag route makes cardinal turns and end follows last segment',()=>{let s=fresh(),p=extendRoute([[7,1]],[9,1]);p=extendRoute(p,[9,3]);assert.equal(p.length,5);assert.deepEqual(plan(s,p,'belt').tiles.map(t=>t.dir),[0,0,1,1,1]);assert.equal(commitRoute(s,p,'belt',0),true);assert.equal(s.cash,1475);assert.equal(s.entities[key(9,1)].dir,1)});
+test('blocked route is atomic',()=>{let s=fresh();place(s,9,1,'smelt');let before=JSON.stringify(s);assert.equal(commitRoute(s,[[8,1],[9,1],[10,1]],'belt',0),false);assert.equal(JSON.stringify(s),before)});
+test('insufficient funds do not partially build',()=>{let s=fresh();s.cash=5;assert.equal(commitRoute(s,[[8,1],[9,1]],'belt',0),false);assert.equal(s.cash,5);assert.equal(Object.keys(s.entities).length,0)});
+test('drag backtracking removes route tail',()=>{assert.deepEqual(extendRoute([[7,1],[8,1],[9,1]],[8,1]),[[7,1],[8,1]])});
+test('save validation preserves valid state and rejects injected types and oversized buffers',()=>{let s=demo();for(let i=0;i<80;i++)step(s);assert.deepEqual(readSave(JSON.stringify(s)),s);s.entities['2,5'].type='__proto__';assert.equal(readSave(JSON.stringify(s)),null);s=demo();s.entities['2,5'].out=Array(5).fill('iron');assert.equal(readSave(JSON.stringify(s)),null);assert.equal(readSave('{'),null)});
+test('engine rejects inherited types and invalid directions',()=>{let s=fresh();assert.equal(place(s,8,1,'toString'),false);assert.equal(place(s,8,1,'belt',7),false);assert.equal(s.cash,1500)});
