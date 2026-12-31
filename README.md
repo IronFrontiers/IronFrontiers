@@ -1,16 +1,16 @@
-## Hi there 👋
+# IronFrontiers
 
-<!--
-**IronFrontiers/IronFrontiers** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Mobile-first isometric industrial automation game. Founded 31 December 2026.
 
-Here are some ideas to get you started:
+Status: foundation / pre-alpha. No playable release yet.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Development
+Use Node.js 24 and run `npm test` and `npm run check`. Serve the root with `npm start` for local development. No runtime dependencies.
+
+## Documentation
+- [Architecture](docs/architecture.md)
+- [Game design](docs/game-design.md)
+- [Development workflow](CONTRIBUTING.md)
+- [Roadmap](docs/roadmap.md)
+
+Private project; no public distribution license granted.
