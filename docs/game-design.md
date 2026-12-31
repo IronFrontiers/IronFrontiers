@@ -3,7 +3,7 @@
 Original portrait-first mobile industrial automation sandbox. Core loop: extract ore, transport, smelt, manufacture, expand. First vertical slice: iron ore -> belt -> furnace -> storage.
 
 ## World
-Flat, immutable terrain with readable resource deposits. No elevation, terraforming, digging, terrain painting or terrain editing. Building occupancy is separate from terrain. Resource extraction changes resource availability, not ground geometry. Complexity comes from industrial systems rather than landscape manipulation.
+Natural, immutable terrain with simplified elevation, grasslands, hills, cliffs, trees, forests, rivers, lakes and readable resource deposits. No terraforming, digging, terrain painting or elevation editing. Building occupancy is separate from terrain. Resource extraction changes resource availability, not ground geometry. Nature provides visual identity and spatial planning constraints. Provisional design: discrete elevation levels, buildable plateaus, water and cliffs blocking ordinary construction; forest clearance and cross-elevation logistics rules require separate design decisions. Maintain legibility on portrait screens.
 
 ## Visual identity
 Fixed 2:1 isometric projection, stylized geometric machinery, restrained industrial palette and clear item movement. Prioritize silhouettes, directional markings and readable resource icons over decorative detail. Never rely on color alone for meaning. Original art and names only; no Factorio assets or code.
