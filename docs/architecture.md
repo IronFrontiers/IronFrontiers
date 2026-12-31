@@ -1,10 +1,13 @@
 # Architecture
 
 ## Boundaries
-`core` owns pure coordinate and timing primitives. `simulation` owns authoritative game state and deterministic ticks. `world` owns terrain and occupancy. `logistics`, `production`, and `energy` own domain rules. `rendering` consumes read-only snapshots, never mutates simulation. `input` converts gestures to commands; `ui` presents state. `persistence` owns versioned saves. `app` composes adapters. Dependencies point inward; domain modules never import DOM, storage or rendering.
+`core` owns pure coordinate and timing primitives. `simulation` owns authoritative game state and deterministic ticks. `world` owns immutable terrain, resource availability and independent building occupancy. `logistics`, `production`, and `energy` own domain rules. `rendering` consumes read-only snapshots, never mutates simulation. `input` converts gestures to commands; `ui` presents state. `persistence` owns versioned saves. `app` composes adapters. Dependencies point inward; domain modules never import DOM, storage or rendering.
 
 ## Contracts
-Grid coordinates are integer Cartesian pairs. Isometric projection is presentation only. Start with 32x32 chunks and 20 simulation ticks/second. Use integer quantities and stable processing order; seeded randomness only. Commands apply on tick boundaries. Reject invalid placement atomically. Save schema version is separate from application version. No offline progression until explicitly designed.
+Grid coordinates are integer Cartesian pairs. Isometric projection is presentation only. Start with 32x32 chunks and 20 simulation ticks/second. Terrain is flat and immutable; no height dimension, terrain editing commands or terrain mesh deformation. Resource depletion and occupancy are mutable state independent of terrain. Use integer quantities and stable processing order; seeded randomness only. Commands apply on tick boundaries. Reject invalid placement atomically. Save schema version is separate from application version. No offline progression until explicitly designed.
+
+## Presentation
+Portrait-first responsive viewport; account for iOS safe areas, dynamic viewport sizing and device pixel ratio. World rendering and hit testing must share a camera transform. Keep HUD and bottom sheets independent of world coordinates. Use simple stylized assets, accessible touch targets and stable visual layering. Landscape is optional.
 
 ## Performance and safety
 Render visible chunks only; cap catch-up after background suspension. Measure frame time and memory on real iPhone hardware. Start single-threaded; move simulation behind a worker message boundary after profiling. Use IndexedDB with transactional writes and migration tests. Service worker activation must not mix incompatible assets. Do not store credentials in client code.
