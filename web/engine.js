@@ -1,0 +1,14 @@
+export const D=[[1,0],[0,1],[-1,0],[0,-1]];
+export const defs={mine:[60,120],belt:[60,5],fast:[120,12],split:[120,35],merge:[120,35],smelt:[30,150],depot:[120,0]};
+export const key=(x,y)=>x+','+y;
+export function terrain(x,y){if(Math.abs(x)>1000000||Math.abs(y)>1000000)return 'void';if(x>=1&&x<=4&&y>=1&&y<=10)return 'iron';if(x>=0&&x<=20&&y>=0&&y<=12)return 'grass';let river=30+12*Math.sin(y*.035)+5*Math.sin(y*.09);let d=Math.abs(((x-river+96)%192+192)%192-96);if(d<2.5)return 'water';let a=Math.sin(x*.17+y*.09)+Math.sin(y*.19-x*.07);if(a>1.55)return 'iron';if(a< -1.65)return 'copper';return a>.35?'tree':'grass'}
+export function fresh(){return {version:1,cash:1500,tech:0,sold:0,tick:0,seq:0,entities:{}}}
+export function place(s,x,y,type,dir=0,free=false){let t=terrain(x,y),d=defs[type];if(!Object.hasOwn(defs,type)||!Number.isInteger(dir)||dir<0||dir>3||!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||s.entities[key(x,y)]||['water','tree','void'].includes(t)||type==='mine'&&!['iron','copper'].includes(t)||!free&&s.cash<d[1])return false;s.entities[key(x,y)]={id:++s.seq,x,y,type,dir,buf:[],out:[],credit:0,work:0,cursor:0,last:0};if(!free)s.cash-=d[1];return true}
+const queue=e=>['mine','smelt'].includes(e.type)?e.out:e.buf;
+function accepts(e,side,item){return e.type!=='mine'&&e.buf.length<4&&!(e.type==='smelt'&&item.endsWith('plate'))&&(e.type==='split'?side===(e.dir+2)%4:e.type==='merge'?side===(e.dir+1)%4||side===(e.dir+3)%4:e.type==='depot'||side!==e.dir)}
+export function step(s){s.tick++;let es=Object.values(s.entities),requests=new Map();
+for(let e of es){e.credit=Math.min(120,e.credit+(['mine','smelt'].includes(e.type)?120:defs[e.type][0]));if(e.type==='depot'&&e.buf.length&&e.credit>=120){let p=e.buf.shift().endsWith('plate');s.cash+=p?8:3;s.tech+=p?2:0;s.sold++;e.credit-=120}
+if(['mine','smelt'].includes(e.type)&&e.out.length<4&&(e.type==='mine'||e.buf.length)){e.work+=defs[e.type][0];if(e.work>=120){e.work-=120;e.out.push(e.type==='mine'?terrain(e.x,e.y):e.buf.shift()+'plate')}}}
+for(let e of es){let q=queue(e);if(e.type==='depot'||!q.length||e.credit<120)continue;let outs=e.type==='split'?[(e.dir+3)%4,(e.dir+1)%4]:[e.dir];for(let i=0;i<outs.length;i++){let idx=(e.cursor+i)%outs.length,d=outs[idx],t=s.entities[key(e.x+D[d][0],e.y+D[d][1])];if(t&&accepts(t,(d+2)%4,q[0])){if(!requests.has(t))requests.set(t,[]);requests.get(t).push({e,idx});break}}}
+for(let [t,rs] of requests){rs.sort((a,b)=>a.e.id-b.e.id);let p=rs.find(v=>v.e.id>t.last)||rs[0];t.buf.push(queue(p.e).shift());p.e.credit-=120;t.last=p.e.id;if(p.e.type==='split')p.e.cursor=(p.idx+1)%2}}
+export function demo(){let s=fresh();let add=(x,y,t,d=0)=>place(s,x,y,t,d,true);add(2,5,'mine');add(3,5,'belt');add(4,5,'split');for(let y of [4,6]){add(4,y,'belt');add(5,y,'smelt');add(6,y,'belt',y===4?1:3)}add(6,5,'merge');for(let x=7;x<11;x++)add(x,5,'belt');add(11,5,'depot');return s}
