@@ -1,0 +1,2 @@
+# Mobile web alpha
+Deploy only the web directory via Cloudflare Pages, no build command. Production branch after review: main. Protect production and preview hostnames with Cloudflare Access before sharing. Repository stays private. Browser assets are visible to authorized clients. No service worker yet: avoid offline caching of protected content. Local saves are experimental and origin-specific. Single-tile entities, simple terrain, no pinch, no multi-tile occupancy, no chunk cache. Prototype tick 500 ms.
